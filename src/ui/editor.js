@@ -19,6 +19,7 @@ import {
   active,
   showKnob
 } from './parts.js'
+import { curveEditor } from './automation.js'
 import { switches, peaks } from './arrange.js'
 import { waveFor } from '../audio/voices.js'
 
@@ -155,6 +156,7 @@ export function editor(session, ui, options = {}) {
   $('#panes').value = ui.pane
   const mobileKit = kit && matchMedia('(max-width:760px)').matches
   const tools = $('#editorTools')
+  if (ui.pane === 'auto') return curveEditor(session, ui, work, tools)
   const editing = ui.pane === 'edit'
   tools.innerHTML =
     editing && clip

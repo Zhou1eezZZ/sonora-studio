@@ -58,6 +58,12 @@ try {
     await inspect('roll')
     await click('#panes [value=play]')
     await inspect('keys')
+    await click('#panes [value=auto]')
+    await inspect('automation')
+    await click('[data-act=curve-shape]')
+    await inspect('curve presets')
+    await click('[data-preset=swell]')
+    await inspect('curve active')
     await p.close()
   }
   for (const [key, group] of Object.entries(rules))

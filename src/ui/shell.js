@@ -94,7 +94,8 @@ export function shell() {
        [
          ['edit', '编辑器', 'matrix'],
          ['mixer', '混音台', 'sliders'],
-         ['play', '演奏', 'piano']
+         ['play', '演奏', 'piano'],
+         ['auto', '曲线', 'bezier']
        ],
        'edit'
      )}

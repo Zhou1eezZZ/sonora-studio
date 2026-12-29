@@ -1,5 +1,6 @@
 import { STEPS, stepSeconds, clamp, playable } from '../model.js'
 import { rng, startVoice } from './voices.js'
+import { after, curveAt } from '../curves.js'
 
 // Delay odd sixteenths while the following strong beat remains on the grid.
 export const swung = (step, swing) => step + (step % 2 === 1 ? swing / 100 : 0)
@@ -77,6 +78,24 @@ function impulse(ctx) {
   return buffer
 }
 
+// Schedule each continuous lane in the same audio clock as the notes.
+// Adjacent lookahead windows share a ramp endpoint. Only seek / loop
+// discontinuities need a fresh initial value.
+export function automateLane({ key, points, param, limit, through }, from, to, time, stepLen) {
+  const level = key === 'level'
+  const map = (v) => (level ? v * 0.01 : Math.min(limit, 95 * 2 ** (v * 0.0775)))
+  const ramp = level ? 'linearRampToValueAtTime' : 'exponentialRampToValueAtTime'
+  if (through == null || Math.abs(through - from) > 1e-5) {
+    const value = map(curveAt(points, from))
+    if (through == null) param.setValueAtTime(value, time)
+    else param[ramp](value, time + Math.min(0.004, (to - from) * stepLen * 0.25))
+  }
+  for (let i = after(points, from); i < points.length && points[i].s < to; i++) {
+    param[ramp](map(points[i].v), time + (points[i].s - from) * stepLen)
+  }
+  param[ramp](map(curveAt(points, to)), time + (to - from) * stepLen)
+}
+
 export function makeMixer(master, project, { live = false, isolated } = {}) {
   const { ctx } = master
   const bus = gain(ctx, 1)
@@ -93,6 +112,13 @@ export function makeMixer(master, project, { live = false, isolated } = {}) {
   low.connect(gain(ctx, 0.32)).connect(echo)
   low.connect(bus)
   const strips = new Map()
+  const lanes = []
+  function automate(from, to, time, stepLen) {
+    for (const lane of lanes) {
+      automateLane(lane, from, to, time, stepLen)
+      lane.through = to
+    }
+  }
   for (const t of project.tracks) {
     const input = ctx.createBiquadFilter()
     input.type = 'lowpass'
@@ -101,7 +127,21 @@ export function makeMixer(master, project, { live = false, isolated } = {}) {
     const fader = gain(ctx, 0)
     const send = gain(ctx, 0)
     const room = gain(ctx, 0)
-    input.connect(pan).connect(fader)
+    let chain = input
+    for (const [key, lane] of Object.entries(t.automation || {})) {
+      if (!lane.enabled || !lane.points.length) continue
+      const limit = ctx.sampleRate * 0.465
+      const node = key === 'level' ? gain(ctx, 1) : ctx.createBiquadFilter()
+      const param = key === 'level' ? node.gain : node.frequency
+      if (key === 'filter') {
+        node.type = 'lowpass'
+        node.frequency.value = limit
+        node.Q.value = -1
+      }
+      lanes.push({ key, points: lane.points, node, param, limit })
+      chain = chain.connect(node)
+    }
+    chain.connect(pan).connect(fader)
     let meter
     if (live) {
       meter = ctx.createAnalyser()
@@ -170,6 +210,7 @@ export function makeMixer(master, project, { live = false, isolated } = {}) {
       n.env.disconnect()
     }
     sources.clear()
+    for (const lane of lanes) lane.node.disconnect()
     echo.disconnect()
     low.disconnect()
     verb.disconnect()
@@ -185,10 +226,11 @@ export function makeMixer(master, project, { live = false, isolated } = {}) {
     for (const node of sources) if (node.when > now) node.src.stop(now)
     setTimeout(destroy, 45)
   }
-  return { strips, setMix, bus, start, destroy, release }
+  return { strips, setMix, bus, start, destroy, release, automate }
 }
 
 export function scheduleRange(mixer, events, from, to, time, stepLen, resume = false) {
+  mixer.automate?.(from, to, time, stepLen)
   for (const evt of events) {
     if (evt.step >= to - 1e-6) break
     if (evt.step >= from - 1e-6) {

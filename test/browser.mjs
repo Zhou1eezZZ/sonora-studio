@@ -1,3 +1,4 @@
+import { gestures } from './gestures.mjs'
 import { exchange } from './creator.mjs'
 import { serve } from '../scripts/serve.mjs'
 import { browsers, launch, silentSpeakers } from './browsers.mjs'
@@ -204,10 +205,10 @@ try {
   for (const name of browsers()) {
     const browser = await launch(name)
     try {
-      for (const task of [production, mobile, exchange]) {
+      for (const task of [production, mobile, exchange, gestures]) {
         if (process.env.RUN && !task.name.includes(process.env.RUN)) continue
         try {
-          if (task === exchange) await task(await open(browser, name))
+          if (task === exchange || task === gestures) await task(await open(browser, name))
           else await task(browser, name)
           console.log(name, task.name, 'passed')
         } catch (e) {

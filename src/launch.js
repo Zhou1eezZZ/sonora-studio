@@ -1,3 +1,4 @@
+import { trimAutomation } from './curves.js'
 import { MAX_BARS, cloneProject, newClip, id, playable, MAX_NOTES, STEPS } from './model.js'
 
 // A take never edits its source. A launch is an absolute bar and an optional
@@ -44,6 +45,7 @@ export class Take {
     let total = 0
     for (const [i, t] of p.tracks.entries()) {
       t.muted = t.solo = false
+      trimAutomation(t, bars * STEPS)
       t.clips = []
       const source = this.source.tracks[i]
       for (const [index, change] of this.plan[i].entries()) {

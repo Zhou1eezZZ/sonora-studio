@@ -39,6 +39,7 @@ import {
 } from './ui/parts.js'
 import { bindEditing } from './ui/editing.js'
 import { createDialogs } from './ui/dialogs.js'
+import { curveCommand, tickCurve } from './ui/automation.js'
 import { enterStage } from './ui/stage-entry.js'
 
 $('#app').innerHTML = shell()
@@ -523,6 +524,7 @@ async function dispatch(action, el) {
         }
         return
       default:
+        if (action.startsWith('curve-') && action !== 'curve-shape') return curveCommand(api, action)
         return await dialogs(action)
     }
   } catch (e) {
@@ -547,6 +549,13 @@ function bind() {
     if (e.defaultPrevented || ui.stage) return
     const b = e.target.closest('[data-act]')
     if (b && !b.disabled) dispatch(b.dataset.act, b)
+  })
+  $('#editorTools').addEventListener('change', (e) => {
+    if (e.target.id !== 'laneType') return
+    ui.lane = e.target.value
+    ui.curveStep = null
+    refreshEditor()
+    $('#laneType grow-option[value="' + ui.lane + '"]')?.focus({ preventScroll: true })
   })
   $('#panes').addEventListener('change', (e) => {
     releaseAll()
@@ -589,6 +598,7 @@ function cacheFrames() {
     time: $('#clock'),
     drum: $$('.steps-line'),
     roll: $('.roll-playhead'),
+    curve: ui.pane === 'auto' ? $('#work') : null,
     meters: $$('[data-meter]').map((el) => ({ key: el.dataset.meter, parts: $$('i', el) }))
   }
   priorStep = -1
@@ -621,6 +631,7 @@ function tick() {
   }
   const percent = x / (p.bars * 16)
   nodes.table.style.setProperty('--play', percent)
+  if (nodes.curve) tickCurve(nodes.curve, x)
   if (nodes.roll) {
     const offset = x / 16 - s.clip.start - s.cursor.page
     nodes.roll.hidden = offset < 0 || offset >= 1

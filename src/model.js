@@ -1,3 +1,5 @@
+import { copyAutomation, parseAutomation } from './curves.js'
+
 // A project is pure data. Bar offsets are zero-based. Notes are measured in
 // sixteenth notes relative to their own clip. One beat is four steps.
 export const STEPS = 16
@@ -94,6 +96,7 @@ export function cloneProject(project) {
     loop: { ...project.loop },
     tracks: project.tracks.map((t) => ({
       ...t,
+      ...copyAutomation(t),
       ...(t.sample ? { sample: { ...t.sample } } : {}),
       clips: t.clips.map((c) => ({ ...c, notes: c.notes.map((n) => ({ ...n })) }))
     }))
@@ -224,6 +227,7 @@ export function parseProject(data) {
     requireValue(item && typeof item.voice === 'string' && Object.hasOwn(VOICES, item.voice), '乐器')
     const t = {
       id: unique(item.id),
+      ...parseAutomation(item, bars * STEPS),
       name: word(item.name, 24),
       voice: item.voice,
       color: integer(item.color, 0, COLORS.length - 1, '颜色'),

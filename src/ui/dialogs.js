@@ -1,3 +1,5 @@
+import { curvePresets } from './automation.js'
+import { copyAutomation, trimAutomation } from '../curves.js'
 import {
   VOICES,
   DRUMS,
@@ -517,6 +519,7 @@ export function createDialogs(api) {
             (p) => {
               const next = {
                 ...t,
+                ...copyAutomation(t),
                 ...(t.sample ? { sample: { ...t.sample } } : {}),
                 id: id(),
                 name: t.name.slice(0, 19) + ' 副本',
@@ -802,6 +805,7 @@ export function createDialogs(api) {
           throw Error('有片段位于新的工程范围外')
         if (to <= from || to > bars) throw Error('请检查循环起止小节')
         s.edit('设置循环', (p) => {
+          for (const row of p.tracks) trimAutomation(row, bars * STEPS)
           p.bars = bars
           p.loop = { from, to, on }
         })
@@ -901,6 +905,7 @@ export function createDialogs(api) {
     <grow-stack gap="8"><h3>编曲</h3><p>点击标尺跳转，双击空白处或用画笔拉出新片段。拖动片段移动，按住 Alt 拖动复制，拖右边缘调整长度。剪刀只在小节线上切开。手机可点空白小节添加、点所选片段打开设置。</p></grow-stack>
     <grow-stack gap="8"><h3>音符与混音</h3><p>按住鼓点横扫可连续绘制或擦除。点琴键试听，点格子落音，拖动音符移调或拉长。用画笔点已有音符擦除。旋钮可上下拖动，按住 Shift 细调，双击复位。音轨设置中可以换色或调整顺序。</p></grow-stack>
     <grow-stack gap="8"><h3>演奏与录入</h3><p>在演奏页按电脑键盘或用手指同时弹奏。红色录入键只记音符，不会打开麦克风。音符以按下和松开的时刻对齐步进网格。</p></grow-stack>
+    <grow-stack gap="8"><h3>自动化</h3><p>点「曲线」让整条音轨的音量与滤波随时间变化。点击添加节点，拖动调整位置，按方括号键切换节点，方向键细调。切到片段视图可单独设置局部渐入或渐出。</p></grow-stack>
     <div class="shortcuts">${shortcuts.map(([key, label]) => `<div><span>${label}</span><kbd>${key}</kbd></div>`).join('')}</div>
     <p class="micro">Sonora 1.0 · 所有工程在本机处理。<a href="./NOTICE.txt" target="_blank" rel="noopener">组件、图标与字体许可</a></p>`,
       ok: '知道了',
@@ -918,6 +923,7 @@ export function createDialogs(api) {
     tempo: timing,
     region,
     'mobile-more': mobile,
+    'curve-shape': () => curvePresets({ ...api, show, close }),
     velocity: noteSettings,
     length: noteSettings,
     fill,

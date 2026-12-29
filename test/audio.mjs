@@ -53,7 +53,28 @@ try {
         ]
         c.sample.reverse = true
         const rev = await bounce(project, { tail: false })
+        // Two identical notes prove that the contour mutes one attack only.
+        const automated = blank('Envelope', 120, 1)
+        const lead = automated.tracks[2]
+        lead.space = lead.delay = 0
+        for (const s of [0, 8]) addNote(lead.clips[0], s, 84, 4, 112)
+        const lane = {
+          enabled: true,
+          points: [
+            { s: 0, v: 0 },
+            { s: 6, v: 0 },
+            { s: 8, v: 100 }
+          ]
+        }
+        const energies = []
+        for (const key of ['level', 'filter', 'bypass', 'reference']) {
+          lead.automation = key === 'bypass' ? { level: { ...lane, enabled: false } } : { [key]: lane }
+          if (key === 'reference') delete lead.automation
+          const channel = (await bounce(parseProject(automated), { tail: false })).getChannelData(0)
+          energies.push([energy(channel, 1700, 10700), energy(channel, 45800, 54800)])
+        }
         return {
+          energies,
           proof,
           bytes: bytes.length,
           frames: b.length,
@@ -79,6 +100,11 @@ try {
       assert.ok(report.right[1] < 0.001)
       assert.ok(report.back[1] > 0.01)
       assert.ok(report.rev[2] > 0.005)
+      console.log('curve RMS', report.energies)
+      const [[muted, right], [low, high], bypass, reference] = report.energies
+      assert.ok(muted < 1e-7 && right > 0.005)
+      assert.ok(low < 0.12 * high && high > 0.005)
+      assert.ok(bypass.every((n, i) => n > 0.005 && Math.abs(n - reference[i]) < 1e-5))
       assert.deepEqual(errors, [])
     } finally {
       await browser.close()

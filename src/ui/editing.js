@@ -1,4 +1,5 @@
 import { barFrom, alignClip } from './arrange.js'
+import { dragCurve, curveKey } from './automation.js'
 import { keyValue } from './editor.js'
 import { syncKnob, knobs, $, $$, stopEvent, active, toggle, icon, updateText } from './parts.js'
 import {
@@ -220,7 +221,8 @@ export function bindEditing(api) {
                 matchMedia('(max-width:760px)').matches)
             ) {
               dialogs('clip-info')
-            } else selectTrack(origin, clip, clamp(initial - clip.start, 0, clip.bars - 1), true)
+            } else
+              selectTrack(origin, clip, clamp(initial - clip.start, 0, clip.bars - 1), ui.pane !== 'auto')
           } else if (ui.tool === 'pen' || e.pointerType === 'touch') makeClip(origin, initial)
           else {
             engine.seek(initial * 16)
@@ -447,6 +449,8 @@ export function bindEditing(api) {
       return
     }
     if (!e.isPrimary) return
+    const curve = target.closest('.curve-grid')
+    if (curve) return dragCurve(api, e, curve, gesture, message)
     const step = target.closest('.step')
     if (step) return paint(e, step)
     const ruler = target.closest('#ruler')
@@ -589,6 +593,7 @@ export function bindEditing(api) {
       return
     }
     if (cmd || e.altKey) return
+    if (target.closest('.curve-grid') && curveKey(api, e)) return
     if (target.matches('.step') && e.key.startsWith('Arrow')) {
       stopEvent(e)
       const x = +target.dataset.s,
@@ -654,7 +659,8 @@ export function bindEditing(api) {
           s.cursor.pitch = +target.dataset.p
         }
         dispatch('note-delete')
-      } else dispatch('delete')
+      } else if (ui.pane === 'auto') dispatch('curve-delete')
+      else dispatch('delete')
       return
     }
     const shortcuts = { ' ': 'play', home: 'home', r: 'record', escape: 'stop', l: 'loop', '?': 'help' }

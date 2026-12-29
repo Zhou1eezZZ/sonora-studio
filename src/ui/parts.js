@@ -12,6 +12,8 @@ export function esc(text) {
 export const icon = (name, size = 17, more = '') =>
   `<grow-icon name="${name}" size="${size}" ${more}></grow-icon>`
 const visible = new Set([
+  'curve-focus',
+  'curve-snap',
   'library',
   'save',
   'time',
