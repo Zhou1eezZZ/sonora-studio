@@ -12,6 +12,8 @@
     "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs",
     "deploy": "node scripts/deploy.mjs",
+    "check:release": "node scripts/deploy.mjs --dry-run",
+    "verify:site": "node scripts/verify.mjs",
     "test": "node --test test/*.test.mjs",
     "test:stage": "node test/stage-browser.mjs",
     "test:orbit": "node test/orbit-browser.mjs",
