@@ -225,8 +225,13 @@ export function createDialogs(api) {
     ${DEMOS.map((item, i) => go('demo', `<span class="cover" style="--a:${item.colors[0]};--b:${item.colors[1]}">${icon(['waves', 'vinyl', 'sun', 'planet'][i], 24)}</span><span><b>${item.title}</b><small>${item.style} · ${item.bpm} BPM</small></span>`, '', 'variant="secondary" data-demo="' + i + '"')).join('')}
    </grow-grid></grow-stack>
    <grow-stack gap="8"><h3>在这台设备上</h3><div id="projectList">正在读取…</div>
-   <p class="micro">工程仅保存在此浏览器。清除网站数据前，请备份 JSON。</p></grow-stack>`,
+   <p class="micro">工程仅保存在此浏览器。清除网站数据前，请备份 JSON。</p>
+   ${'serviceWorker' in navigator && 'caches' in window ? textButton('offline', '离线使用', 'download', 'id="offlineSetup"') : ''}</grow-stack>`,
       handle: {
+        offline: async () => {
+          const { showOffline } = await import('./offline.js')
+          if (valid()) showOffline({ show, close, get, library })
+        },
         new: () => namePage('new'),
         rename: () => namePage('rename'),
         copy: () => namePage('copy'),

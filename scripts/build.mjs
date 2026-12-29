@@ -1,7 +1,7 @@
 import { build } from 'esbuild'
 import { readFile, writeFile, copyFile, mkdir, rm } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { extname } from 'node:path'
+import { extname, relative } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { pathToFileURL } from 'node:url'
 
@@ -52,10 +52,41 @@ export async function compile() {
     if (extname(file.path) === '.js')
       console.log(file.path.split('/').at(-1), gzipSync(file.contents).length + ' B gzip')
   }
-  await copyFile('static/mark.svg', 'dist/mark.svg')
+  const publicFiles = ['mark.svg', 'app.webmanifest', 'icon-192.png', 'icon-512.png']
+  for (const file of publicFiles) await copyFile('static/' + file, 'dist/' + file)
   await writeFile('dist/.nojekyll', '')
   await writeFile('dist/NOTICE.txt', notices.join('\n\n'))
   await writeFile('dist/index.html', html)
+  // The opt-in offline mode installs a consistent snapshot, including
+  // optional chunks that a user may first open without a connection.
+  const files = [
+    ...publicFiles,
+    'index.html',
+    'NOTICE.txt',
+    ...result.outputFiles.map((f) => relative('dist', f.path).replaceAll('\\', '/'))
+  ].sort()
+  const manifest = await Promise.all(
+    files.map(async (file) => [
+      file,
+      createHash('sha256')
+        .update(await readFile('dist/' + file))
+        .digest('base64')
+    ])
+  )
+  const code = await read('src/offline-worker.js')
+  const version = createHash('sha256')
+    .update(JSON.stringify(manifest))
+    .update(code)
+    .digest('hex')
+    .slice(0, 20)
+  await build({
+    entryPoints: ['src/offline-worker.js'],
+    bundle: true,
+    target: 'es2022',
+    minify: true,
+    outfile: 'dist/offline.js',
+    define: { __PRECACHE__: JSON.stringify(manifest), __CACHE_VERSION__: JSON.stringify(version) }
+  })
   return result.metafile
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await compile()

@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
+  '.webmanifest': 'application/manifest+json',
   '.json': 'application/json',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
