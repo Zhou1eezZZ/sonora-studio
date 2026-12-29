@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN" data-grow-theme="system">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="color-scheme" content="light dark">
+ <meta name="theme-color" content="#f3f4f8">
+ <meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-__HASH__'; base-uri 'none'; object-src 'none'; connect-src 'self' blob:; media-src 'self' blob:; img-src 'self' data: blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'">
+ <title>Sonora 声场 · 音乐工作站</title>
+ <meta name="description" content="浏览器多轨编曲、鼓机与钢琴卷帘。弹奏、混音、现场音画演出，离线渲染 WAV。所有作品保存在本机。">
+ <script>
+   try{
+    const c=localStorage.getItem('sonora:theme')
+    if(c==='light'||c==='dark')document.documentElement.dataset.growTheme=c
+   }catch{}
+ </script>
+ <link rel="icon" type="image/svg+xml" href="./mark.svg">
+ <link rel="stylesheet" id="grow-ui-tokens" href="__STYLE__">
+ <script type="module" src="__APP__"></script>
+</head>
+<body>
+  <noscript>请启用 JavaScript 使用 Sonora 的本机声音引擎。</noscript>
+  <div id="app"></div>
+  <grow-dialog id="dialog" heading="工程"></grow-dialog>
+  <div class="sr" role="status" id="status" aria-atomic="true"></div>
+</body>
+</html>

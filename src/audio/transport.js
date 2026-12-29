@@ -1,4 +1,4 @@
-import { STEPS, stepSeconds, clamp, isKit } from '../model.js'
+import { VOICES, STEPS, stepSeconds, clamp, isKit } from '../model.js'
 import { createMaster, makeMixer, score, scheduleRange, playClick, releaseVoice, readLevel } from './graph.js'
 
 export function wrap(step, bars, loop) {
@@ -52,6 +52,9 @@ export class Transport {
       this.bars,
       this.loop
     )
+  }
+  updateScore() {
+    if (this.playing) this.events = score(this.project())
   }
   syncMix() {
     const p = this.project()
@@ -186,6 +189,33 @@ export class Transport {
     if (this.playing) this.begin(step)
     else this.paused = step
     this.notify?.()
+  }
+  patchGeneration = 0
+  clearPatch() {
+    this.patch?.release()
+    this.patch = null
+    this.patchGeneration++
+  }
+  async previewInstrument(t) {
+    this.clearPatch()
+    const request = this.patchGeneration
+    await this.ready()
+    if (request !== this.patchGeneration) return
+    const p = this.project()
+    const mixer = (this.patch = makeMixer(this.master, { ...p, tracks: [t] }, { live: true, isolated: t.id }))
+    const list = isKit(t) ? [36, 42, 38, 46] : [VOICES[t.voice][3]]
+    for (const [index, pitch] of list.entries()) {
+      mixer.start(
+        {
+          tid: t.id,
+          p: pitch,
+          v: 95,
+          duration: t.voice === 'sample' ? 12 : t.voice === 'swell' ? 1.75 : 0.57
+        },
+        this.ctx.currentTime + 0.01 + index * 0.135,
+        1
+      )
+    }
   }
   async audition(track, pitch, velocity = 100, key, steps) {
     const token = {}
