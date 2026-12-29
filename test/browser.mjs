@@ -1,3 +1,4 @@
+import { limits } from './limits.mjs'
 import { reliability } from './reliability.mjs'
 import { gestures } from './gestures.mjs'
 import { exchange } from './creator.mjs'
@@ -207,7 +208,7 @@ try {
   for (const name of browsers()) {
     const browser = await launch(name)
     try {
-      for (const task of [production, mobile, exchange, gestures, reliability]) {
+      for (const task of [production, mobile, exchange, gestures, reliability, limits]) {
         if (process.env.RUN && !task.name.includes(process.env.RUN)) continue
         try {
           if (task !== production && task !== mobile) await task(await open(browser, name))
