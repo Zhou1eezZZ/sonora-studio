@@ -254,6 +254,10 @@ export function raster(canvas) {
       ctx.stroke()
     }
     ctx.restore()
+    if (frame.opacity < 1) {
+      ctx.fillStyle = 'rgba(0,0,0,' + (1 - frame.opacity) + ')'
+      ctx.fillRect(0, 0, width, height)
+    }
   }
   return { kind: 'canvas2d', resize, render, dispose() {} }
 }

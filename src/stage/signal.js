@@ -55,7 +55,7 @@ export function spectrum() {
         ranges[i] = Math.max(0, Math.min(size - 1, Math.round((32 * Math.pow(500, i / BINS)) / unit)))
     }
     dt = clamp(dt, 1 / 300, 0.1)
-    if (t - lastRow >= 1 / 30) {
+    if (t - lastRow >= 1 / 30 - 1e-6) {
       data.copyWithin(BINS, 0, BINS * (ROWS - 1))
       lastRow = t
     }

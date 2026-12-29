@@ -196,6 +196,7 @@ export function webgl(canvas) {
       finish(common, {
         impulse,
         bloom,
+        opacity: frame.opacity ?? 1,
         transition: last === -1 ? 1 : frame.transition,
         picture: 0,
         previous: 1,

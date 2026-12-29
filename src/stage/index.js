@@ -5,7 +5,9 @@ import 'grow-ui/register/segmented'
 import 'grow-ui/register/stack'
 import 'grow-ui/register/card'
 import { GrowIcon } from 'grow-ui/register/icon'
+import { supportedShapes } from './codecs.js'
 import { cueBank } from './cues.js'
+import slate from 'grow-icons/clapperboard'
 import film from 'grow-icons/film'
 import camera from 'grow-icons/camera'
 import eyeOff from 'grow-icons/eye-off'
@@ -19,7 +21,7 @@ import { surface } from './surface.js'
 import { capture, videoFormat, download } from './capture.js'
 import style from './style.js'
 
-for (const icon of [film, camera, eye, eyeOff, full, minimize, stopIcon, recordIcon]) {
+for (const icon of [slate, film, camera, eye, eyeOff, full, minimize, stopIcon, recordIcon]) {
   GrowIcon.register({ [icon.name]: icon.paths }, { [icon.name]: icon.motion })
 }
 const storage = 'sonora:visual-stage:v1'
@@ -79,6 +81,7 @@ function markup() {
      <div class="tools" role="group" aria-label="画面和录制">
        ${button('capture', 'camera', '保存 PNG 截图')}
        ${button('record', 'record', '录制演出', '录制', 'aria-pressed="false"')}
+       ${button('movie', 'clapperboard', '生成音乐视频', '出片', 'hidden')}
        <i class="gap"></i>
        ${button('hide', 'eye-off', '隐藏控制栏 (H)')}
        ${button('wide', 'fullscreen', '进入全屏 (F)')}
@@ -192,6 +195,9 @@ export function openStage({ getState, readAudio, togglePlay, stop, seek, onClose
   host.style.display = 'block'
   host.tabIndex = -1
   host.style.outline = 'none'
+  host.toggleAttribute('data-pointer', !lastFocus?.matches(':focus-visible'))
+  on(host, 'pointerdown', () => host.setAttribute('data-pointer', ''), { capture: true })
+  on(host, 'keydown', () => host.removeAttribute('data-pointer'), { capture: true })
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = markup()
   dialog.append(host)
@@ -405,6 +411,40 @@ export function openStage({ getState, readAudio, togglePlay, stop, seek, onClose
       trigger.loading = false
     }
   }
+  async function movie() {
+    const opener = by('movie')
+    if (recording || waiting) {
+      message('请先结束当前录像')
+      return
+    }
+    if (opener.loading || by('stage-movie')) return
+    opener.loading = true
+    panel(false, false)
+    cutPanel(false, false)
+    try {
+      const { openFilm } = await import('./film.js')
+      if (signal.aborted || recording || waiting) return
+      await openFilm({
+        root,
+        signal,
+        project: getState().project,
+        settings: { ...settings, colors: settings.colors.slice(), auto: settings.auto && !media.matches },
+        cues: cues.snapshot(),
+        thumbs: all('.picks canvas'),
+        name: output(),
+        reduced: media.matches,
+        pause: async () => {
+          if (getState().playing) await togglePlay()
+          wake()
+        }
+      })
+    } catch (error) {
+      if (!signal.aborted)
+        message(error.message?.startsWith('此浏览器') ? error.message : '无法打开成片面板，请稍后再试')
+    } finally {
+      opener.loading = false
+    }
+  }
   async function shot() {
     if (by('capture').loading) return
     const name = output() + ' · ' + scenes[settings.scene].name
@@ -515,6 +555,12 @@ export function openStage({ getState, readAudio, togglePlay, stop, seek, onClose
       notify: message
     })
     by('record').hidden = by('limit').hidden = !mime
+    supportedShapes().then((shapes) => {
+      if (!signal.aborted) {
+        by('movie').hidden = !shapes.length
+        by('movie').setAttribute('data-ready', '')
+      }
+    })
     by('wide').hidden = !document.fullscreenEnabled || !host.requestFullscreen || !!fullscreenBefore
     on(document, 'fullscreenchange', fsChange)
     on(document, 'visibilitychange', () => {
@@ -602,6 +648,7 @@ export function openStage({ getState, readAudio, togglePlay, stop, seek, onClose
     click('stop', halt)
     click('record', record)
     click('capture', shot)
+    click('movie', movie)
     click('save-last', () => {
       if (poster) download(poster.blob, poster.file)
     })

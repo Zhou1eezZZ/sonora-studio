@@ -25,7 +25,7 @@ try {
               return type === 'webgl2' ? null : get.call(this, type, ...args)
             }
           })
-        await page.goto(server.url)
+        await page.goto(process.env.BASE || server.url, { timeout: 45000 })
         const stage = page.locator('#sonora-stage')
         const find = (selector) => stage.locator(selector)
         const click = (selector) => (narrow ? find(selector).tap() : find(selector).click())

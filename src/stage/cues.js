@@ -199,6 +199,7 @@ export function cueBank({ project, by, settings, media, signal, notify, apply, m
   sync()
   return {
     follow,
+    snapshot: () => (follow() ? slots.map((cue) => (cue ? { ...cue } : null)) : []),
     point,
     sync,
     disable: () => {

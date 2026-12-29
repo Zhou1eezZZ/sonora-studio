@@ -25,6 +25,8 @@ canvas{display:block}
  pointer-events:none;
 }
 .hud > * {pointer-events:auto}
+:host([data-pointer]) grow-button::part(base):focus-visible,
+:host([data-pointer]) grow-dialog::part(close):focus-visible{outline:none}
 .top,.song,.tools,.row,.control,.transport,.sizer,.time-group,.panel-tilt{display:flex;align-items:center;min-width:0}
 .top{justify-content:space-between;gap:18px}
 .song{gap:13px;text-shadow:0 1px 12px #000a}
@@ -247,6 +249,9 @@ grow-button::part(base):focus-visible,.reveal:focus-visible{outline-color:var(--
  .song small span,.song small i{display:none}
  .tools grow-button{--height:40px;width:38px}
  .tools{padding:1px}
+ .song h1{font-size:14px}
+ .tools grow-button{width:36px}
+ .top{gap:6px}
  .scene-info #scene-index:after{display:none}
 }
 @media(prefers-reduced-motion:reduce){

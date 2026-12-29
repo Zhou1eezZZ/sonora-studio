@@ -385,6 +385,7 @@ uniform sampler2D previous;
 uniform sampler2D fine;
 uniform sampler2D wide;
 uniform float transition;
+uniform float opacity;
 uniform vec4 impulse;
 uniform float bloom;
 out vec4 frag;
@@ -409,5 +410,5 @@ void main(){
  vec3 mapped=1.-exp(-color*1.64*vignette);
  mapped+=.16*smoothstep(.81,1.6,color);
  mapped=pow(max(vec3(0.),mapped),vec3(.96));
- frag=vec4(max(mapped*1.1-.017,0.),1.);
+ frag=vec4(max(mapped*1.1-.017,0.)*opacity,1.);
 }`
