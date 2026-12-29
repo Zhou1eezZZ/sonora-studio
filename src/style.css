@@ -2802,3 +2802,20 @@ grow-dialog#dialog[data-scenes]::part(panel) {
   border-radius: 9px;
   border: 1px dashed var(--grow-line);
 }
+
+#format grow-option::part(base) {
+  padding-inline: 6px;
+  gap: 4px;
+}
+#dialog .export-title span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#dialog .export-title grow-icon {
+  flex: none;
+}
+@media (max-width: 400px) {
+  #format grow-icon {
+    display: none;
+  }
+}

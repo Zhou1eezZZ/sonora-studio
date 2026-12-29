@@ -1,3 +1,4 @@
+import { exchange } from './creator.mjs'
 import { serve } from '../scripts/serve.mjs'
 import { browsers, launch, silentSpeakers } from './browsers.mjs'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -17,7 +18,7 @@ async function open(browser, engine, touch = false) {
     isMobile: touch && engine !== 'firefox'
   })
   await silentSpeakers(page)
-  page.setDefaultTimeout(6200)
+  page.setDefaultTimeout(process.env.BASE ? 18000 : 8500)
   const errors = []
   page.on('pageerror', (e) => {
     errors.push(e.message)
@@ -203,10 +204,11 @@ try {
   for (const name of browsers()) {
     const browser = await launch(name)
     try {
-      for (const task of [production, mobile]) {
+      for (const task of [production, mobile, exchange]) {
         if (process.env.RUN && !task.name.includes(process.env.RUN)) continue
         try {
-          await task(browser, name)
+          if (task === exchange) await task(await open(browser, name))
+          else await task(browser, name)
           console.log(name, task.name, 'passed')
         } catch (e) {
           await shot(browser.contexts().at(-1).pages().at(-1), name + '-' + task.name)

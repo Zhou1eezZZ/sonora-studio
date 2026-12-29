@@ -303,14 +303,32 @@ export function createDialogs(api) {
   function importProject() {
     const valid = show({
       title: '导入工程',
-      body: `<grow-file-picker id="inProject" label="选择工程文件" accept=".json,application/json"></grow-file-picker>
-    <p>选择 Sonora 导出的 JSON 文件，最多 12 MB。导入会创建独立副本，文件不离开设备。</p>`,
+      body: `<grow-file-picker id="inProject" label="选择工程文件" accept=".json,.mid,.midi,application/json,audio/midi,audio/x-midi"></grow-file-picker>
+    <p>工程 JSON 保留所有音乐设置与采样，最大 12 MB。导入后会创建独立副本。</p>
+    <p>也可选用 MIDI 0 或 1 型文件，最大 2 MB，4/4 拍，最多 64 小节。按通道分轨，音符吸附到十六分网格，使用相近的内置音色。</p>`,
       ok: '导入',
       handle: { cancel: library },
       submit: async () => {
         const file = get('inProject').files[0]
         if (!file) throw Error('请选择工程文件')
         if (file.size > MAX_FILE) throw Error('工程文件不能超过 12 MB')
+        if (/\.midi?$/i.test(file.name) || /midi/i.test(file.type)) {
+          if (file.size > 2 * 1024 * 1024) throw Error('请选择 2 MB 以内的 MIDI 文件')
+          const { readMIDI } = await import('../audio/midi.js')
+          const { project: p, warnings } = readMIDI(await file.arrayBuffer(), file.name)
+          if (!valid()) return
+          const info = p.tracks.length + ' 轨 · ' + p.bars + ' 小节 · ' + p.bpm + ' BPM'
+          return show({
+            title: '导入 MIDI',
+            body: `<h3>${esc(p.title)}</h3><p>${info}</p>
+            <p>保留音符、时值和力度。采样、效果与连续控制器无法还原。</p>
+            ${warnings.map((item) => '<p class="micro">' + esc(item) + '</p>').join('')}`,
+            ok: '创建工程',
+            cancel: '返回',
+            submit: () => switchProject(p),
+            handle: { cancel: importProject }
+          })
+        }
         const p = readProject(await file.text())
         p.id = id()
         p.title = projectName(p.title, ' · 导入')

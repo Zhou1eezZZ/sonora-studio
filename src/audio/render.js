@@ -69,7 +69,8 @@ export function wav(buffer, normalize = false) {
   u32(40, bytes)
   let peak = 0
   for (const c of channels) for (let i = 0; i < c.length; i++) peak = Math.max(peak, Math.abs(c[i]))
-  if (!Number.isFinite(peak) || peak < 1e-6) throw Error('未检测到可导出的音频')
+  if (!Number.isFinite(peak)) throw Error('音频数据无效')
+  if (peak < 1e-6) throw Object.assign(Error('未检测到可导出的音频'), { code: 'SILENT' })
   const volume = normalize ? 0.955 / peak : 1
   let at = 44
   for (let i = 0; i < frames; i++)
