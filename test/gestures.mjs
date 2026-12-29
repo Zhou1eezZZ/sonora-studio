@@ -43,9 +43,14 @@ export async function gestures({ p, q, click, act, opt, commit, dismiss, json, d
   await act('add-track')
   await click('[data-voice="keys"]')
   await commit()
+  await act('stop')
   const grid = await q('.pitch-grid').boundingBox()
   const pixel = (x, pitch) => point(grid, (x + 0.5) / 16, (95 - pitch + 0.5) / 72)
   await drag(p, pixel(1, 60), pixel(4, 60))
+  // Adding the first note must sound immediately, before the next click.
+  await p.waitForFunction(
+    () => parseFloat(document.querySelector('[data-meter=master] i').style.getPropertyValue('--peak')) > 0.05
+  )
   const note = q('.midi-note')
   assert.equal(await note.count(), 1)
   assert.match(await note.getAttribute('aria-label'), /长 4 步/)

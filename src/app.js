@@ -17,7 +17,7 @@ import {
   id,
   DRUMS
 } from './model.js'
-import { Transport } from './audio/transport.js'
+import { Transport, wrap } from './audio/transport.js'
 import { waveFor } from './audio/voices.js'
 import { Library, remember, recall } from './storage.js'
 import { Session } from './session.js'
@@ -101,6 +101,7 @@ function updateSaved(state) {
   store.state = state
   const el = $('#saved')
   el.dataset.state = state
+  if (state === 'error') updateText($('#status'), '未能保存，请导出 JSON 或另存为副本')
   $('grow-icon', el).name = { saving: 'sync', saved: 'check', error: 'alert-circle', idle: 'save' }[state]
   const label = { saving: '保存中', saved: '已保存', error: '未保存', idle: '保存' }[state]
   updateText($('span', el), label)
@@ -198,7 +199,7 @@ function change({ kind, label }) {
     return
   }
   if (kind === 'mix') engine.syncMix()
-  else if (kind !== 'visual') engine.refresh({ keepKeys: kind === 'capture' })
+  else if (kind !== 'visual') engine.reconcile()
   if (kind === 'mix' || kind === 'visual') {
     updateMix()
     status()
@@ -326,14 +327,20 @@ function toggleRecord() {
 function playPad(p, key, velocity = ui.velocity) {
   if (activeKeys.has(key)) return
   const t = s.track
-  const data = { p, step: engine.step, track: t.id }
+  const data = {
+    p,
+    step: engine.step,
+    track: t.id,
+    start: engine.ctx?.currentTime,
+    interval: engine.interval
+  }
   activeKeys.set(key, data)
   animate()
   engine.audition(t, p, velocity, key).catch(error)
   for (const pad of $$('[data-pad="' + p + '"]')) pad.dataset.down = ''
   updateText($('#noteReadout'), isKit(t) ? DRUMS.find((n) => n[0] === p)?.[1] : pitchName(p))
   if (!ui.armed || !engine.playing) return
-  const pos = clamp(Math.round(engine.step), 0, s.project.bars * 16 - 1)
+  const pos = clamp(wrap(Math.round(engine.step), s.project.bars, s.project.loop), 0, s.project.bars * 16 - 1)
   const bar = Math.floor(pos / 16)
   try {
     s.edit(
@@ -361,6 +368,7 @@ function releasePad(key) {
   const active = activeKeys.get(key)
   if (!active) return
   activeKeys.delete(key)
+  animate()
   engine.releaseKey(key)
   if (![...activeKeys.values()].some((k) => k.p === active.p))
     for (const pad of $$('[data-pad="' + active.p + '"]')) pad.removeAttribute('data-down')
@@ -370,7 +378,10 @@ function releasePad(key) {
     active.clip.notes.includes(active.note) &&
     s.project.tracks.find((t) => t.id === active.track && !isKit(t))?.clips.includes(active.clip)
   ) {
-    const elapsed = engine.step - active.step
+    const elapsed =
+      engine.playing && active.interval
+        ? (engine.ctx.currentTime - active.start) / active.interval
+        : engine.step - active.step
     const duration = elapsed >= 0 ? Math.round(elapsed) : 1
     if (duration > 1)
       s.edit(
@@ -577,6 +588,12 @@ function bind() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) releaseAll()
     else animate()
+  })
+  window.addEventListener('beforeunload', (event) => {
+    if (store.state === 'error' && s.revision > 0) {
+      event.preventDefault()
+      event.returnValue = true
+    }
   })
   window.addEventListener('pagehide', () => {
     releaseAll()

@@ -1,7 +1,7 @@
 // All stage rules live inside the stage's own shadow tree.
 export default `
 :host {
- --grow-font:Manrope,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ --grow-font:Manrope,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
  --grow-fg:#f3f7ff;--grow-muted:#b8bfcd;--grow-border:#727d95;--grow-line:#3b4253;
  --grow-surface:#12151e;--grow-soft:#222836;--grow-accent:#cabaff;--grow-focus:#d5c7ff;--grow-active:#ba9cff;
  --grow-on-accent:#151024;--grow-radius-control:12px;--grow-radius-panel:22px;

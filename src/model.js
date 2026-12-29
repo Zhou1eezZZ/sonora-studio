@@ -246,7 +246,8 @@ export function parseProject(data) {
         raw &&
           typeof raw.pcm === 'string' &&
           raw.pcm.length <= Math.ceil((SAMPLE_RATE * SAMPLE_LIMIT * 2) / 3) * 4 &&
-          /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(raw.pcm),
+          raw.pcm.length % 4 === 0 &&
+          /^[A-Za-z0-9+/]+={0,2}$/.test(raw.pcm),
         '采样数据'
       )
       const bytes = atob(raw.pcm)

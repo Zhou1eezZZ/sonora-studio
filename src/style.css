@@ -3203,3 +3203,21 @@ grow-dialog#dialog[data-monitor]::part(panel) {
     height: clamp(195px, 34dvh, 310px);
   }
 }
+
+@media (max-width: 760px) {
+  #saved[data-state='error'] {
+    display: inline-flex;
+    --pad: 1px;
+    width: 20px;
+  }
+  #projectBar:has(#saved[data-state='error']) #title {
+    max-width: 19vw;
+  }
+  [data-clip][aria-pressed='true'],
+  [data-clip] [data-edge] {
+    touch-action: none;
+  }
+  .lane[data-sel] [data-clip][aria-pressed='true'] i::before {
+    opacity: 0.78;
+  }
+}

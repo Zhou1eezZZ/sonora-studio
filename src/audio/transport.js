@@ -8,6 +8,21 @@ export function wrap(step, bars, loop) {
   return step >= b ? a + ((step - b) % (b - a)) : Math.max(0, step)
 }
 
+// Content edits can replace future note events without restarting the clock.
+// Keep a lightweight snapshot of graph topology. The editor mutates voices
+// in place, but replaces sample and automation data at commit boundaries.
+function topology(p) {
+  const rows = p.tracks.map((t) => ({ id: t.id, voice: t.voice, sample: t.sample, lanes: t.automation }))
+  const bpm = p.bpm
+  return (next) =>
+    next.bpm === bpm &&
+    next.tracks.length === rows.length &&
+    rows.every((row, i) => {
+      const t = next.tracks[i]
+      return row.id === t.id && row.voice === t.voice && row.sample === t.sample && row.lanes === t.automation
+    })
+}
+
 export class Transport {
   playing = false
   pending = false
@@ -64,6 +79,23 @@ export class Transport {
     this.mix?.setMix(p)
     this.preview?.setMix(p)
   }
+  reconcile() {
+    const p = this.project()
+    if (this.preview && !this.previewFits(p)) this.clearPreview()
+    if (this.playing) {
+      const loop = this.loop
+      if (
+        this.mixFits(p) &&
+        this.bars === p.bars &&
+        loop.on === p.loop.on &&
+        loop.from === p.loop.from &&
+        loop.to === p.loop.to
+      ) {
+        this.updateScore()
+      } else this.begin(this.step)
+    } else this.paused = clamp(this.paused, 0, p.bars * STEPS - 0.001)
+    this.syncMix()
+  }
   refresh({ keepKeys = false } = {}) {
     const step = this.step
     if (!keepKeys) this.clearPreview()
@@ -98,6 +130,7 @@ export class Transport {
     this.bars = p.bars
     this.loop = { ...p.loop }
     this.interval = stepSeconds(p.bpm)
+    this.mixFits = topology(p)
     this.mix = makeMixer(this.master, p, { live: true })
     this.anchor =
       start >= p.bars * STEPS ? (p.loop.on ? p.loop.from * STEPS : 0) : wrap(start, this.bars, this.loop)
@@ -166,6 +199,7 @@ export class Transport {
     clearInterval(this.timer)
     this.mix?.release()
     this.mix = null
+    this.mixFits = null
     for (const osc of this.clicks) osc.stop()
     this.clicks.clear()
   }
@@ -230,7 +264,10 @@ export class Transport {
     if (generation !== this.previewId || (key && this.voices.get(key) !== token)) return
     const p = this.project()
     if (!p.tracks.includes(track)) return
-    if (!this.preview) this.preview = makeMixer(this.master, p, { live: true })
+    if (!this.preview) {
+      this.previewFits = topology(p)
+      this.preview = makeMixer(this.master, p, { live: true })
+    }
     const sec = stepSeconds(p.bpm)
     const duration = steps ?? (key ? 12 / sec : 2)
     token.source = this.preview.start(
@@ -255,6 +292,7 @@ export class Transport {
     this.releaseKeys()
     this.preview?.release()
     this.preview = null
+    this.previewFits = null
   }
   readAudio() {
     const out = this.meters
