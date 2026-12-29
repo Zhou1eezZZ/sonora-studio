@@ -1,0 +1,16 @@
+{
+ "id":"./",
+ "name":"Sonora 声场 · 多轨音乐工作站",
+ "short_name":"Sonora",
+ "description":"在本机编曲、录入音符、混音并制作音画短片",
+ "lang":"zh-CN",
+ "start_url":"./",
+ "scope":"./",
+ "display":"standalone",
+ "background_color":"#f1f2f7",
+ "theme_color":"#6546eb",
+ "icons":[
+  {"src":"./icon-192.png","type":"image/png","sizes":"192x192","purpose":"any"},
+  {"src":"./icon-512.png","type":"image/png","sizes":"512x512","purpose":"any maskable"}
+ ]
+}
