@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.cache/
+artifacts/
+coverage/
+.env
+.env.*
+test-results/
+playwright-report/
+.DS_Store
+*.log
+*.zip
+*.wav
+*.mp3
+*.tgz
