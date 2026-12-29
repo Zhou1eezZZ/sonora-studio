@@ -318,8 +318,17 @@ header {
 #actions #stage {
   color: var(--grow-focus);
 }
+#orbit grow-icon,
 #stage grow-icon {
   color: var(--grow-active);
+}
+@media (max-width: 1000px) {
+  #orbit span {
+    display: none;
+  }
+  #actions #orbit {
+    --pad: 6px;
+  }
 }
 #export::part(base) {
   box-shadow:

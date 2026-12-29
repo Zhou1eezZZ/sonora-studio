@@ -17,6 +17,7 @@ export function shell() {
    ${tool('help', 'keyboard', '操作指南与快捷键', 'id="help"', 19)}
    ${tool('theme', 'moon', '切换主题', 'id="theme"', 19)}
    ${sep}
+   ${go('orbit', icon('planet', 18, 'animated') + '<span>星轨</span>', '星轨作曲', 'variant="ghost" id="orbit"')}
    ${go('stage', icon('spark', 17, 'animated') + '<span>舞台</span>', '音画舞台', 'variant="secondary" id="stage"')}
    ${go('export', icon('export', 17) + '<span>导出</span>', '导出作品', 'id="export"')}
   </grow-stack>

@@ -14,12 +14,13 @@
     "deploy": "node scripts/deploy.mjs",
     "test": "node --test test/*.test.mjs",
     "test:stage": "node test/stage-browser.mjs",
+    "test:orbit": "node test/orbit-browser.mjs",
     "test:offline": "node test/offline.mjs",
     "test:movie": "node test/movie-browser.mjs",
     "test:audio": "node test/audio.mjs",
     "test:browser": "node test/browser.mjs",
     "test:a11y": "node test/a11y.mjs",
-    "check": "npm test && npm run build && npm run test:audio && npm run test:browser && npm run test:stage && npm run test:movie && npm run test:a11y && npm run test:offline"
+    "check": "npm test && npm run build && npm run test:audio && npm run test:browser && npm run test:stage && npm run test:orbit && npm run test:movie && npm run test:a11y && npm run test:offline"
   },
   "dependencies": {
     "grow-ui": "https://zhou1eezzz.github.io/grow-ui/grow-ui-1.0.0.tgz",

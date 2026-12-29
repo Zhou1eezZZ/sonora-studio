@@ -206,6 +206,11 @@ export function createDialogs(api) {
     close()
     await load(p, existing)
   }
+  async function orbit() {
+    const epoch = page
+    const { showOrbit } = await import('../orbit/index.js')
+    if (page === epoch && !ui.stage) showOrbit({ ...api, show, close, get, say })
+  }
   async function library() {
     const p = s.project
     const valid = show({
@@ -220,6 +225,7 @@ export function createDialogs(api) {
      ${secondary('copy', '另存副本', 'copy')}
      ${secondary('backup', '备份 JSON', 'save')}
     </grow-grid>
+     ${secondary('orbit', '星轨作曲', 'planet')}
    </grow-stack>
    <grow-stack gap="10"><h3>从示例开始</h3><grow-grid columns="2" gap="9" id="demoList">
     ${DEMOS.map((item, i) => go('demo', `<span class="cover" style="--a:${item.colors[0]};--b:${item.colors[1]}">${icon(['waves', 'vinyl', 'sun', 'planet'][i], 24)}</span><span><b>${item.title}</b><small>${item.style} · ${item.bpm} BPM</small></span>`, '', 'variant="secondary" data-demo="' + i + '"')).join('')}
@@ -235,6 +241,7 @@ export function createDialogs(api) {
         new: () => namePage('new'),
         rename: () => namePage('rename'),
         copy: () => namePage('copy'),
+        orbit,
         backup: () => backup(p),
         import: () => importProject(),
         demo: (el) => switchProject(demo(+el.dataset.demo)),
@@ -930,6 +937,7 @@ export function createDialogs(api) {
   }
   const commands = {
     library: library,
+    orbit,
     'add-track': () => instruments(true),
     sound: () => instruments(false),
     'track-info': trackSettings,

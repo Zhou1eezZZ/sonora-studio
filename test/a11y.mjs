@@ -46,6 +46,10 @@ try {
     }
     const click = (sel) => p.locator(sel).first().click()
     await inspect('initial')
+    await click('#orbit')
+    await p.locator('#o-map').waitFor()
+    await inspect('orbit')
+    await p.keyboard.press('Escape')
     if (!mobile) {
       await p.setViewportSize({ width: 854, height: 845 })
       await inspect('tablet')

@@ -49,7 +49,7 @@ try {
         return entries.flat()
       })
       assert.ok(urls.every((url) => url.startsWith(new URL('./', base).href)))
-      assert.ok(urls.some((url) => url.includes('/stage-')))
+      for(const name of ['stage','orbit','film','stems','midi','monitor'])assert.ok(urls.some(url=>url.includes('/'+name+'-')), name)
       assert.ok(!urls.some((url) => /\.wav|\.mp4|\.mid|\.json/.test(url)))
       await ctx.setOffline(true)
       await p.reload({ waitUntil: 'domcontentloaded' })
@@ -58,6 +58,10 @@ try {
       await click('#play')
       await p.waitForFunction(() => document.body.hasAttribute('data-playing'))
       await click('#stop')
+      await click('#orbit')
+      await q('#o-map').waitFor()
+      await p.keyboard.press('Escape')
+      await q('#o-map').waitFor({state:'hidden'})
       await click('#stage')
       await q('#sonora-stage #viewport canvas').waitFor()
       await click('#sonora-stage #back')
@@ -90,7 +94,7 @@ try {
       console.log(
         name,
         urls.length,
-        'offline files checked, cold reload, project, audio, stage, MIDI, update and removal passed'
+        'offline files checked, cold reload, project, audio, orbit, stage, MIDI, update and removal passed'
       )
     } finally {
       await browser.close()
