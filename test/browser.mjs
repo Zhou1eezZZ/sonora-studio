@@ -1,3 +1,4 @@
+import { reliability } from './reliability.mjs'
 import { gestures } from './gestures.mjs'
 import { exchange } from './creator.mjs'
 import { serve } from '../scripts/serve.mjs'
@@ -12,12 +13,13 @@ const shot = async (p, name) => {
     await p.screenshot({ path: process.env.CAPTURES + '/' + name + '.png', fullPage: true })
 }
 async function open(browser, engine, touch = false) {
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: touch ? { width: 390, height: 844 } : { width: 1366, height: 884 },
     reducedMotion: 'reduce',
     hasTouch: touch,
     isMobile: touch && engine !== 'firefox'
   })
+  const page = await context.newPage()
   await silentSpeakers(page)
   page.setDefaultTimeout(process.env.BASE ? 18000 : 8500)
   const errors = []
@@ -62,7 +64,7 @@ async function open(browser, engine, touch = false) {
       requests.every((url) => url.startsWith(site)),
       JSON.stringify(requests.slice(-4))
     )
-    await page.close()
+    await context.close()
   }
   return { p: page, q, click, act, opt, commit, dismiss, saved, download, json, done }
 }
@@ -205,10 +207,10 @@ try {
   for (const name of browsers()) {
     const browser = await launch(name)
     try {
-      for (const task of [production, mobile, exchange, gestures]) {
+      for (const task of [production, mobile, exchange, gestures, reliability]) {
         if (process.env.RUN && !task.name.includes(process.env.RUN)) continue
         try {
-          if (task === exchange || task === gestures) await task(await open(browser, name))
+          if (task !== production && task !== mobile) await task(await open(browser, name))
           else await task(browser, name)
           console.log(name, task.name, 'passed')
         } catch (e) {

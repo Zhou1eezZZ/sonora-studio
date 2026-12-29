@@ -20,6 +20,18 @@ import {
   pitchName
 } from '../model.js'
 import { tracker } from 'grow-motion/gesture'
+import { spring, magnet } from 'grow-motion/physics'
+
+// Let the pointer settle with the final drag velocity. The actual audio
+// parameter stops exactly where the user lets go.
+function settleDial(el, speed) {
+  if (!el.animate || matchMedia('(prefers-reduced-motion:reduce)').matches || Math.abs(speed) < 28) return
+  const path = spring(0, 0, { velocity: clamp(-speed * 0.33, -170, 170), stiffness: 750, damping: 28 })
+  const frames = Array.from({ length: 25 }, (_, i) => ({
+    transform: 'rotate(' + path.at(i * 15).value + 'deg)'
+  }))
+  $('i', el).animate(frames, { duration: 360 })
+}
 
 export function bindEditing(api) {
   const {
@@ -398,11 +410,13 @@ export function bindEditing(api) {
       target: el,
       move: (evt, dx, dy) => {
         sample.push(evt.clientY, evt.timeStamp)
-        alterKnob(el, base + (dx * 0.56 - dy) * step * (evt.shiftKey ? 0.15 : 1))
+        const next = base + (dx * 0.56 - dy) * step * (evt.shiftKey ? 0.15 : 1)
+        alterKnob(el, key === 'pan' && !evt.shiftKey ? magnet(next, 0, 4, 0.85) : next)
         message(el.getAttribute('aria-valuetext'), evt.clientX, evt.clientY)
       },
       abort: () => alterKnob(el, base),
       finish: (event, moved) => {
+        if (moved) settleDial(el, sample.velocity)
         if (!moved && event.detail === 2) alterKnob(el, knobs[key][3])
         if (+el.getAttribute('aria-valuenow') !== base)
           s.finish(initial, '调整' + knobs[key][0], 'mix', 'dial' + el.dataset.tid + key)

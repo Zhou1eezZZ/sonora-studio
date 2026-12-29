@@ -849,6 +849,7 @@ export function createDialogs(api) {
       title: '工作台',
       body: `
     ${range('mobileVolume', '主音量（%）', s.project.master)}
+    ${secondary('monitor', '主输出分析仪', 'equalizer')}
     <grow-grid columns="2" gap="9">
      ${go('undo', icon('undo') + '撤销', '', 'variant="secondary" ' + (s.past.length ? '' : 'disabled'))}
      ${go('redo', icon('redo') + '重做', '', 'variant="secondary" ' + (s.future.length ? '' : 'disabled'))}
@@ -859,9 +860,19 @@ export function createDialogs(api) {
     </grow-grid>`,
       ok: '完成',
       handle: Object.fromEntries(
-        ['undo', 'redo', 'timing', 'region', 'zoom-out', 'zoom-in', 'fit', 'home', 'theme', 'help'].map(
-          (name) => [name, () => next(name)]
-        )
+        [
+          'undo',
+          'redo',
+          'timing',
+          'region',
+          'zoom-out',
+          'zoom-in',
+          'fit',
+          'home',
+          'theme',
+          'help',
+          'monitor'
+        ].map((name) => [name, () => next(name)])
       ),
       submit: close,
       after: (signal) =>
@@ -936,6 +947,11 @@ export function createDialogs(api) {
         close()
       }),
     help,
+    monitor: async () => {
+      const state = page
+      const { showMonitor } = await import('./monitor.js')
+      if (page === state && !ui.stage) showMonitor({ ...api, show, get })
+    },
     export: () => showExport({ ...api, show, get, close, backup, say, filename }),
     perform: () => showScenes({ ...api, show, close, get })
   }

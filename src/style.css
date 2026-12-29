@@ -3091,3 +3091,106 @@ grow-dialog#dialog[data-scenes]::part(panel) {
     width: 44px;
   }
 }
+
+#monitor {
+  margin-left: 8px;
+  --height: 38px;
+  --pad: 4px;
+}
+#monitor::part(base) {
+  color: var(--grow-active);
+  border-color: var(--grow-line);
+  background: color-mix(in srgb, var(--grow-surface) 68%, transparent);
+}
+#monitor::part(base):hover {
+  border-color: var(--grow-border);
+}
+#monitor grow-icon {
+  display: none;
+}
+#miniScope {
+  display: block;
+  color: var(--grow-active);
+  width: clamp(86px, 8.8vw, 130px);
+  height: 35px;
+}
+@media (max-width: 1040px) {
+  #monitor {
+    --height: 31px;
+    --pad: 6px;
+    margin-left: 1px;
+  }
+  #monitor grow-icon {
+    display: inline-block;
+  }
+  #miniScope {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #monitor {
+    display: none;
+  }
+}
+grow-dialog#dialog[data-monitor]::part(panel) {
+  inline-size: min(726px, calc(100vw - 29px));
+}
+#analysis {
+  width: 100%;
+  height: clamp(200px, 37dvh, 350px);
+  display: block;
+  background: #101329;
+  border-radius: 14px;
+}
+.measurements {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.measurements div {
+  display: grid;
+  gap: 4px;
+  background: var(--subtle);
+  text-align: center;
+  border: 1px solid var(--grow-line);
+  border-radius: 12px;
+  padding: 10px 4px 14px;
+}
+.measurements small {
+  color: var(--grow-muted);
+  font-size: 12px;
+}
+.measurements strong {
+  font: 590 22px/1.2 var(--mono);
+  letter-spacing: -0.05em;
+}
+#measureTip {
+  min-height: 2.7em;
+}
+#freeze[aria-pressed='true']::part(base) {
+  background: var(--selection);
+  color: var(--grow-focus);
+}
+#scopes grow-option::part(base) {
+  padding-inline: 6px;
+}
+@media (max-width: 460px) {
+  .measurements {
+    gap: 4px;
+  }
+  .measurements div {
+    padding: 8px 1px;
+  }
+  .measurements small {
+    font-size: 10px;
+  }
+  .measurements strong {
+    font-size: 16px;
+  }
+  #scopes grow-option::part(base) {
+    padding-inline: 3px;
+  }
+  #analysis {
+    height: clamp(195px, 34dvh, 310px);
+  }
+}

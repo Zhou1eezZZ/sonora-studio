@@ -7,7 +7,7 @@ export function shell() {
   ${sep}
   <div id="projectBar">
    ${go('library', '<span id="title"></span>' + icon('down', 15), '工程管理', 'variant="ghost" id="project"')}
-   ${go('save', icon('check', 14) + '<span>已保存</span>', '保存到本机 (⌘ / Ctrl + S)', 'variant="ghost" size="sm" id="saved"')}
+   ${go('save', icon('check', 14) + '<span>已保存</span>', '保存到本机 (⌘ / Ctrl + S)', 'variant="ghost" size="sm" id="saved" aria-label="已保存，保存到本机"')}
   </div>
   <grow-stack id="historyBtns" row gap="2">
    ${tool('undo', 'undo', '撤销 (⌘ / Ctrl + Z)', 'disabled')}
@@ -30,6 +30,7 @@ export function shell() {
     ${tool('stop', 'stop', '停止并回到开头', 'id="stop"', 18)}
     ${tool('record', 'record', '录入音符 (R)', 'id="record" aria-pressed="false"', 20)}
     ${tool('loop', 'repeat', '循环播放 (L)', 'id="loop" aria-pressed="true"', 19)}
+    ${go('monitor', icon('equalizer', 17) + '<canvas id="miniScope" width="260" height="70" aria-hidden="true"></canvas>', '主输出分析仪', 'variant="ghost" id="monitor"')}
    </grow-stack>
    <div class="transport-info">
     ${go('time', '<span id="clock">00:00<span>.00</span></span><small id="position">01 · 01 · 01</small>', '跳转到指定小节', 'variant="ghost" id="time"')}

@@ -46,6 +46,18 @@ try {
     }
     const click = (sel) => p.locator(sel).first().click()
     await inspect('initial')
+    if (!mobile) {
+      await p.setViewportSize({ width: 854, height: 845 })
+      await inspect('tablet')
+      await p.setViewportSize({ width: 1366, height: 875 })
+      await click('#monitor')
+    } else {
+      await click('#mobileMore')
+      await click('#dialog [data-act=monitor]')
+    }
+    await p.locator('#analysis').waitFor()
+    await inspect('analysis')
+    await p.keyboard.press('Escape')
     for (const item of ['#project', '#addTrack', '#export', '#tempoSettings', '#launch']) {
       await click(item)
       await inspect(item)

@@ -40,9 +40,11 @@ import {
 import { bindEditing } from './ui/editing.js'
 import { createDialogs } from './ui/dialogs.js'
 import { curveCommand, tickCurve } from './ui/automation.js'
+import { miniScope } from './ui/mini.js'
 import { enterStage } from './ui/stage-entry.js'
 
 $('#app').innerHTML = shell()
+const mini = miniScope($('#miniScope'))
 const store = new Library()
 const ui = {
   half: 0,
@@ -100,7 +102,9 @@ function updateSaved(state) {
   const el = $('#saved')
   el.dataset.state = state
   $('grow-icon', el).name = { saving: 'sync', saved: 'check', error: 'alert-circle', idle: 'save' }[state]
-  updateText($('span', el), { saving: '保存中', saved: '已保存', error: '未保存', idle: '保存' }[state])
+  const label = { saving: '保存中', saved: '已保存', error: '未保存', idle: '保存' }[state]
+  updateText($('span', el), label)
+  el.setAttribute('aria-label', label + (state === 'error' ? '，打开工程库备份' : '，保存到本机'))
 }
 async function save(explicit = false) {
   const key = ++saveId
@@ -532,6 +536,8 @@ async function dispatch(action, el) {
   }
 }
 function syncTheme() {
+  mini.reset()
+  if (document.body.hasAttribute('data-ready')) animate()
   const dark = resolvedTheme() === 'dark'
   $('#theme grow-icon').name = dark ? 'sun' : 'moon'
   const name = dark ? '切换浅色' : '切换深色'
@@ -566,6 +572,7 @@ function bind() {
     ui.tool = e.currentTarget.value
     highlight(s, ui)
   })
+  window.addEventListener('resize', animate)
   window.addEventListener('blur', releaseAll)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) releaseAll()
@@ -644,6 +651,9 @@ function tick() {
       nodes.grid.scrollLeft = Math.max(0, pos - view * 0.12)
   }
   const audio = engine.readAudio()
+  const now = performance.now()
+  mini.render(now, s.track, audio, engine.playing)
+  ui.monitor?.(audio, now)
   for (const m of nodes.meters) {
     const idx = p.tracks.findIndex((t) => t.id === m.key)
     m.parts.forEach((el, i) => {

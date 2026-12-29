@@ -20,6 +20,8 @@ export class Transport {
     analyser: null,
     spectrum: new Uint8Array(1024),
     waveform: new Uint8Array(2048).fill(128),
+    samplesL: new Float32Array(1024),
+    samplesR: new Float32Array(1024),
     peak: 0,
     left: 0,
     right: 0,
@@ -262,8 +264,8 @@ export class Transport {
       const m = this.master
       out.analyser.getByteFrequencyData(out.spectrum)
       out.analyser.getByteTimeDomainData(out.waveform)
-      out.left = readLevel(m.left, this.tmp)
-      out.right = readLevel(m.right, this.tmp)
+      out.left = readLevel(m.left, out.samplesL)
+      out.right = readLevel(m.right, out.samplesR)
       out.peak = Math.max(out.left, out.right)
       for (let i = 0; i < tracks.length; i++) {
         const id = tracks[i].id
@@ -275,6 +277,8 @@ export class Transport {
     } else {
       out.spectrum.fill(0)
       out.waveform.fill(128)
+      out.samplesL.fill(0)
+      out.samplesR.fill(0)
       out.levels.fill(0)
       out.peak = out.left = out.right = 0
     }
